@@ -1540,7 +1540,7 @@
           <div>
             <h2>🎵 Nhạc Nền (.MP3) Dùng Chung & Hiệu Ứng Tuyết Rơi Lưa Thưa</h2>
             <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-              Tải file <strong>.mp3</strong> từ máy hoặc nhập đường dẫn file <strong>.mp3</strong> dùng chung cho toàn bộ thiệp, đồng thời bật/tắt mặc định nhạc & hiệu ứng tuyết rơi.
+              Bấm <strong>⬆ Tải file .MP3</strong> để tải thẳng bài hát lên Supabase Cloud cho tất cả khách mời cùng nghe, hoặc nhập đường dẫn file <strong>.mp3</strong>.
             </p>
           </div>
           <button class="btn-primary-wine" onclick="saveEventSettings()">💾 Lưu Cài Đặt Lên Cloud</button>
@@ -1548,7 +1548,7 @@
 
         <div class="admin-grid-2">
           <div class="form-group">
-            <label>Đường dẫn file nhạc .MP3 dùng chung (Ví dụ: ./nhac-yep.mp3 hoặc link .mp3)</label>
+            <label>Đường dẫn file nhạc .MP3 dùng chung (Tự động điền khi tải file lên Cloud)</label>
             <div class="canva-flex-row">
               <input id="input-audio-url" class="form-control" style="flex:1;" type="text" placeholder="Nhập link hoặc tên file .mp3..." oninput="handleAudioUrlInput(this.value)" />
               <label class="btn-secondary-gold" style="cursor:pointer; white-space:nowrap;">
@@ -1701,6 +1701,7 @@
     const SUPABASE_URL = 'https://wmvtfelhzvcpokmfzjka.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtdnRmZWxoenZjcG9rbWZ6amthIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYwMzAsImV4cCI6MjExMTA5MjAzMH0.yW2URcci_pxREPevhEF8RaoieO5nc6oGk332R1zsywg';
     const SUPABASE_RECORD_ID = 'yep-2026-v9';
+    const STORAGE_BUCKET_NAME = 'invitation-media';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1857,7 +1858,7 @@
       } else {
         const src = getEffectiveAudioSource();
         if (!src) {
-          showToast('Chưa có file nhạc .mp3 nào! Hãy chọn hoặc nhập link .mp3 trong phần quản lý.');
+          showToast('Chưa có file nhạc .mp3 nào! Hãy tải file .mp3 lên trong phần quản lý.');
           return;
         }
         const ok = await playBackgroundMp3();
@@ -1898,22 +1899,58 @@
       }
     }
 
-    function handleMp3FileUpload(event) {
+    /* Upload MP3 directly to Supabase Storage so every guest & device can play it */
+    async function handleMp3FileUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      if (sessionUploadedBlobUrl) URL.revokeObjectURL(sessionUploadedBlobUrl);
-      sessionUploadedBlobUrl = URL.createObjectURL(file);
-      appState.event.audioName = file.name;
-      if (!appState.event.audioUrl) {
-        appState.event.audioUrl = './' + file.name;
+
+      const statusEl = document.getElementById('audio-file-status');
+      if (statusEl) statusEl.textContent = `⏳ Đang tải "${file.name}" lên Supabase Cloud...`;
+      updateCloudBadge('↻ Đang tải nhạc lên Cloud...', true);
+
+      try {
+        const cleanExt = (file.name.split('.').pop() || 'mp3').toLowerCase();
+        const storagePath = `music-${Date.now()}.${cleanExt}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from(STORAGE_BUCKET_NAME)
+          .upload(storagePath, file, {
+            cacheControl: '3600',
+            upsert: true,
+            contentType: file.type || 'audio/mpeg'
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: pubData } = supabaseClient.storage
+          .from(STORAGE_BUCKET_NAME)
+          .getPublicUrl(storagePath);
+
+        const publicUrl = pubData.publicUrl;
+        if (sessionUploadedBlobUrl) {
+          URL.revokeObjectURL(sessionUploadedBlobUrl);
+          sessionUploadedBlobUrl = '';
+        }
+
+        appState.event.audioUrl = publicUrl;
+        appState.event.audioName = file.name;
+        const urlInput = document.getElementById('input-audio-url');
+        if (urlInput) urlInput.value = publicUrl;
+        if (statusEl) statusEl.textContent = `✓ Đã lưu Cloud: ${file.name}`;
+
+        await saveAppStateToCloud(true);
+        if (appState.event.audioEnabled !== false) {
+          await playBackgroundMp3();
+        }
+        showToast(`🎵 Đã tải "${file.name}" lên Supabase Cloud và áp dụng cho mọi khách!`);
+      } catch (err) {
+        console.error('Upload MP3 error:', err);
+        updateCloudBadge('● Lỗi tải file nhạc lên Storage', false);
+        if (statusEl) {
+          statusEl.textContent = '✕ Lỗi tải lên Supabase Storage (kiểm tra bucket "invitation-media" đã Public chưa)';
+        }
+        showToast('Lỗi tải file .mp3 lên Supabase! Hãy kiểm tra bucket invitation-media.');
       }
-      document.getElementById('input-audio-url').value = appState.event.audioUrl;
-      document.getElementById('audio-file-status').textContent =
-        `Đã chọn file: ${file.name} (Nhớ upload file này lên GitHub nếu gửi link cho người khác)`;
-      if (appState.event.audioEnabled !== false) {
-        playBackgroundMp3();
-      }
-      showToast(`🎵 Đã nạp file nhạc "${file.name}"!`);
     }
 
     function handleAudioUrlInput(val) {
@@ -2859,7 +2896,7 @@
 
       document.getElementById('input-audio-url').value = appState.event.audioUrl || '';
       document.getElementById('audio-file-status').textContent = appState.event.audioName
-        ? `File hiện tại: ${appState.event.audioName} (${appState.event.audioUrl || ''})`
+        ? `File hiện tại: ${appState.event.audioName}`
         : (appState.event.audioUrl ? `Đường dẫn nhạc: ${appState.event.audioUrl}` : 'Chưa chọn file nhạc .mp3');
       document.getElementById('input-audio-enabled').checked = appState.event.audioEnabled !== false;
       document.getElementById('input-snow-enabled').checked = Boolean(appState.event.snowEnabled);
