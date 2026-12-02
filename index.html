@@ -1107,10 +1107,11 @@
       visibility: hidden !important;
     }
 
-    /* ================= MOBILE RESPONSIVE (PROPERLY CENTERED WHEN OPENED) ================= */
+    /* ================= MOBILE RESPONSIVE (IOS SAFARI & ANDROID FIX) ================= */
     @media (max-width: 820px) {
       html, body {
         overflow-y: auto;
+        overflow-x: hidden;
         height: auto;
         min-height: 100%;
       }
@@ -1128,17 +1129,19 @@
         position: relative;
         inset: auto;
         min-height: calc(100vh - 58px);
-        padding: 14px 10px 36px 10px;
-        overflow-y: auto;
-        align-items: flex-start;
+        padding: 16px 10px 40px 10px;
+        overflow: visible;
+        display: block;
+      }
+      body.guest-mode #invitation-view {
+        min-height: 100vh;
+        padding-top: 20px;
       }
       #stage-scaler {
         width: 100% !important;
         height: auto !important;
         transform: none !important;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        display: block;
       }
       #closed-envelope-wrapper {
         position: relative;
@@ -1146,50 +1149,60 @@
         top: auto;
         transform: none !important;
         width: 92%;
-        max-width: 420px;
-        margin: 80px auto 24px auto;
+        max-width: 390px;
+        margin: 85px auto 24px auto;
+      }
+      #closed-envelope-wrapper.hidden-state {
+        display: none !important;
       }
       #opened-scene {
         position: relative;
         inset: auto;
         display: none;
-        flex-direction: column;
-        align-items: center;
-        gap: 18px;
         width: 100%;
-        opacity: 1;
+        opacity: 1 !important;
         pointer-events: auto;
       }
-      #opened-scene:not(.active) {
-        display: none;
+      #opened-scene.active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
       }
-      /* Clean vertical flow on mobile without negative margin collapse */
       .envelope-assembly {
         position: relative;
         left: auto;
         bottom: auto;
         width: 348px;
         height: 495px;
-        margin-top: 6px;
+        flex-shrink: 0;
       }
       .env-back-layer {
         left: -7px;
         bottom: 0;
         width: 362px;
         height: 315px;
+        opacity: 1 !important;
+        visibility: visible !important;
       }
       .lace-letter-sheet {
         left: 18px;
         bottom: 16px;
         width: 312px;
         height: 458px;
-        transform: none !important;
+        transform: translateY(0px) !important;
         opacity: 1 !important;
+      }
+      .lace-bg-img {
+        opacity: 1 !important;
+        visibility: visible !important;
       }
       .env-front-pocket {
         left: 0;
         bottom: 0;
         width: 348px;
+        opacity: 1 !important;
+        visibility: visible !important;
       }
       .rsvp-flip-container {
         position: relative;
@@ -1200,6 +1213,7 @@
         min-height: 235px;
         transform: none !important;
         opacity: 1 !important;
+        flex-shrink: 0;
       }
       .rsvp-flip-inner {
         min-height: 235px;
@@ -1209,6 +1223,7 @@
         left: auto;
         bottom: auto;
         margin-top: 4px;
+        flex-shrink: 0;
       }
       .admin-grid-3, .stats-strip {
         grid-template-columns: 1fr;
@@ -1259,7 +1274,7 @@
       <button class="canva-btn" onclick="toggleCanvaEditMode(false)" title="Đóng bảng chỉnh sửa">✕</button>
     </div>
 
-    <div class="canva-tool-label" id="selected-el-label">Đơn vị tổ chức</div>
+    <div class="canva-tool-label" id="selected-el-label">Đơn vị chủ trì</div>
 
     <div>
       <div class="canva-section-label">Nội dung ô đang chọn</div>
@@ -1517,7 +1532,6 @@
       'Rất tiếc, không thể tham dự'
     ];
 
-    /* Exact sequence & typography requested for Phòng Truyền hình nước ngoài */
     const DEFAULT_ELEMENTS = [
       { id: 'deptHeader',       label: 'Đơn vị chủ trì',      bind: 'deptHeader',       top: 56,  left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",    fontSize: 9.5,  color: '#8e6722', bold: true,  italic: false, textAlign: 'center', letterSpacing: '0.16em' },
       { id: 'salutationPrefix', label: 'Dòng lời mời',        bind: 'salutationPrefix', top: 76,  left: 36, width: 362, fontFamily: "'Great Vibes', cursive",      fontSize: 30,   color: '#6a0d1b', bold: false, italic: false, textAlign: 'center' },
