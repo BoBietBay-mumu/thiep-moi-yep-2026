@@ -231,34 +231,59 @@
       font-size: 11px;
     }
 
-    /* ================= CANVA-LIKE VISUAL TOOLBAR ================= */
+    /* ================= CANVA-LIKE FLOATING STUDIO TOOLBAR ================= */
     #canva-toolbar {
       position: fixed;
-      top: 66px;
+      top: 64px;
       left: 50%;
       transform: translateX(-50%);
       background: #fffdf8;
       border: 1.5px solid var(--gold-main);
-      border-radius: 999px;
-      padding: 7px 16px;
+      border-radius: 16px;
+      padding: 8px 14px;
       display: none;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 7px;
       z-index: 1200;
-      box-shadow: 0 12px 30px rgba(45, 7, 13, 0.22);
-      flex-wrap: wrap;
+      box-shadow: 0 14px 34px rgba(45, 7, 13, 0.24);
+      max-width: 96vw;
     }
 
     #canva-toolbar.visible {
       display: flex;
     }
 
+    .canva-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
     .canva-tool-label {
       font-size: 11px;
       font-weight: 700;
       color: var(--wine-main);
-      padding-right: 4px;
-      border-right: 1px solid rgba(201, 158, 72, 0.4);
+      padding: 3px 8px;
+      background: #f8eed8;
+      border-radius: 999px;
+    }
+
+    .canva-text-input {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(201, 158, 72, 0.75);
+      background: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      color: var(--text-dark);
+      width: 220px;
+      outline: none;
+    }
+
+    .canva-text-input:focus {
+      border-color: var(--wine-main);
     }
 
     .canva-select, .canva-input-num {
@@ -267,19 +292,19 @@
       border: 1px solid rgba(201, 158, 72, 0.65);
       background: #fff;
       font-family: 'Montserrat', sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-dark);
       outline: none;
     }
 
     .canva-input-num {
-      width: 58px;
+      width: 56px;
       text-align: center;
     }
 
     .canva-color-picker {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border: 1px solid var(--gold-main);
       border-radius: 50%;
       padding: 0;
@@ -287,43 +312,70 @@
       background: none;
     }
 
-    .canva-toggle-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
+    .canva-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
       border: 1px solid rgba(201, 158, 72, 0.65);
       background: #fff;
       color: var(--wine-dark);
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
     }
 
-    .canva-toggle-btn.active {
+    .canva-btn:hover:not(:disabled) {
+      background: #f7ebd4;
+    }
+
+    .canva-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .canva-btn.active {
       background: var(--wine-main);
       color: #fff;
+      border-color: var(--wine-dark);
+    }
+
+    .canva-btn-add {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .canva-btn-danger {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
     }
 
     .canva-save-btn {
       padding: 6px 14px;
       border-radius: 999px;
-      border: none;
+      border: 1px solid #f3dc9b;
       background: linear-gradient(135deg, var(--wine-main), var(--wine-dark));
       color: #fff6e0;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(106, 13, 27, 0.25);
     }
 
-    .canva-reset-btn {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-main);
-      background: #faf0dc;
-      color: var(--wine-dark);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+    .unsaved-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .unsaved-dot.show {
+      display: inline-block;
     }
 
     /* ================= VIEWPORT & SCALING STAGE ================= */
@@ -425,7 +477,7 @@
       box-shadow: 0 6px 18px rgba(66, 7, 15, 0.12);
     }
 
-    /* ================= OPENED ENVELOPE & CARD ASSEMBLY (CENTERED WITHOUT PORTRAIT) ================= */
+    /* ================= OPENED ENVELOPE & CARD ASSEMBLY ================= */
     #opened-scene {
       position: absolute;
       inset: 0;
@@ -439,7 +491,6 @@
       pointer-events: auto;
     }
 
-    /* Centered Envelope + Lace Card Assembly */
     .envelope-assembly {
       position: absolute;
       left: 165px;
@@ -497,15 +548,13 @@
       z-index: 5;
     }
 
-    /* Center snap guide line when dragging in Canva mode */
     .center-guide-line {
       position: absolute;
       top: 34px;
       bottom: 165px;
       left: 50%;
       width: 1px;
-      background: rgba(16, 185, 129, 0.75);
-      border-left: 1px dashed #10b981;
+      border-left: 1.5px dashed #10b981;
       pointer-events: none;
       display: none;
       z-index: 20;
@@ -515,16 +564,12 @@
       display: block;
     }
 
-    /* Draggable & Selectable Canva Elements */
     .canvas-el {
       position: absolute;
-      left: 36px;
-      width: 362px;
-      text-align: center;
       line-height: 1.25;
       font-variant-numeric: lining-nums tabular-nums;
       user-select: none;
-      transition: box-shadow 0.15s ease;
+      word-break: break-word;
     }
 
     body.canva-edit-mode .canvas-el {
@@ -545,6 +590,13 @@
       background: rgba(16, 185, 129, 0.06);
     }
 
+    .canvas-el[contenteditable="true"] {
+      cursor: text !important;
+      user-select: text !important;
+      background: rgba(255, 255, 255, 0.85) !important;
+      outline: 2px solid var(--wine-main) !important;
+    }
+
     .env-front-pocket {
       position: absolute;
       left: 0;
@@ -555,14 +607,11 @@
       pointer-events: none;
     }
 
-    /* Divider Line Element */
     .gold-divider {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      width: 260px;
-      left: 87px;
       height: 12px;
     }
 
@@ -579,7 +628,7 @@
       transform: rotate(45deg);
     }
 
-    /* ================= 3D FLIP RSVP CARD (BALANCED ON RIGHT OF CENTERED ENVELOPE) ================= */
+    /* ================= 3D FLIP RSVP CARD ================= */
     .rsvp-flip-container {
       position: absolute;
       left: 668px;
@@ -1061,22 +1110,41 @@
     </div>
   </header>
 
-  <!-- CANVA-LIKE FLOATING TYPOGRAPHY & LAYOUT TOOLBAR -->
+  <!-- CANVA-LIKE FLOATING STUDIO TOOLBAR -->
   <div id="canva-toolbar">
-    <span class="canva-tool-label" id="selected-el-label">Chọn 1 dòng chữ trên thiệp để chỉnh</span>
-    <select id="canva-font-select" class="canva-select" onchange="updateSelectedElementStyle('fontFamily', this.value)" title="Phông chữ">
-      <option value="'Great Vibes', cursive">Great Vibes (Thư pháp)</option>
-      <option value="'Dancing Script', cursive">Dancing Script (Mềm mại)</option>
-      <option value="'Playfair Display', serif">Playfair Display (Cổ điển)</option>
-      <option value="'Cormorant Garamond', serif">Cormorant Garamond (Thanh lịch)</option>
-      <option value="'Montserrat', sans-serif">Montserrat (Hiện đại)</option>
-    </select>
-    <input id="canva-size-input" class="canva-input-num" type="number" min="7" max="64" step="0.5" onchange="updateSelectedElementStyle('fontSize', Number(this.value))" title="Cỡ chữ (px)" />
-    <input id="canva-color-input" class="canva-color-picker" type="color" onchange="updateSelectedElementStyle('color', this.value)" title="Màu chữ" />
-    <button id="canva-bold-btn" class="canva-toggle-btn" onclick="toggleSelectedBold()" title="In đậm">B</button>
-    <button id="canva-italic-btn" class="canva-toggle-btn" style="font-style:italic;" onclick="toggleSelectedItalic()" title="In nghiêng">I</button>
-    <button class="canva-reset-btn" onclick="resetCanvasLayoutToDefault()" title="Khôi phục bố cục gốc">↺ Mặc định</button>
-    <button class="canva-save-btn" onclick="saveCanvaLayoutToCloud()">💾 Lưu Bố Cục</button>
+    <!-- Row 1: Add, Duplicate, Undo, Center Align, Delete, Save -->
+    <div class="canva-row">
+      <span class="canva-tool-label" id="selected-el-label">Tiêu đề "Thư Mời"</span>
+      <button class="canva-btn canva-btn-add" onclick="addCustomTextElement()" title="Thêm một ô chữ mới lên thiệp">+ Thêm ô chữ</button>
+      <button class="canva-btn" onclick="duplicateSelectedElement()" title="Sao chép ô đang chọn">⧉ Sao chép</button>
+      <button class="canva-btn" id="canva-undo-btn" onclick="undoCanvasChange()" title="Hoàn tác thao tác vừa làm (Cmd+Z)" disabled>↶ Hoàn tác</button>
+      <button class="canva-btn" onclick="centerSelectedElement()" title="Căn giữa ngang tờ thiệp">⫼ Căn giữa</button>
+      <button class="canva-btn" onclick="alignAllElementsCenter()" title="Căn giữa toàn bộ các ô">⫼ Giữa tất cả</button>
+      <button class="canva-btn canva-btn-danger" id="canva-delete-btn" onclick="deleteSelectedElement()" title="Xóa ô đang chọn">🗑 Xóa ô</button>
+      <button class="canva-btn" onclick="resetCanvasLayoutToDefault()" title="Khôi phục bố cục gốc">↺ Mặc định</button>
+      <button class="canva-save-btn" onclick="saveCanvaLayoutToCloud()">
+        <span class="unsaved-dot" id="canva-unsaved-dot"></span> 💾 Lưu Lên Cloud
+      </button>
+    </div>
+
+    <!-- Row 2: Text Content, Font, Size, Color, B/I/Align -->
+    <div class="canva-row">
+      <input id="canva-text-input" class="canva-text-input" type="text" placeholder="Sửa nội dung ô đang chọn..." oninput="updateSelectedElementText(this.value)" />
+      <select id="canva-font-select" class="canva-select" onchange="updateSelectedElementStyle('fontFamily', this.value)" title="Phông chữ">
+        <option value="'Great Vibes', cursive">Great Vibes (Thư pháp)</option>
+        <option value="'Dancing Script', cursive">Dancing Script (Mềm mại)</option>
+        <option value="'Playfair Display', serif">Playfair Display (Cổ điển)</option>
+        <option value="'Cormorant Garamond', serif">Cormorant Garamond (Thanh lịch)</option>
+        <option value="'Montserrat', sans-serif">Montserrat (Hiện đại)</option>
+      </select>
+      <input id="canva-size-input" class="canva-input-num" type="number" min="7" max="64" step="0.5" onchange="updateSelectedElementStyle('fontSize', Number(this.value))" title="Cỡ chữ (px)" />
+      <input id="canva-color-input" class="canva-color-picker" type="color" onchange="updateSelectedElementStyle('color', this.value)" title="Màu chữ" />
+      <button id="canva-bold-btn" class="canva-btn" onclick="toggleSelectedBold()" title="In đậm">B</button>
+      <button id="canva-italic-btn" class="canva-btn" style="font-style:italic;" onclick="toggleSelectedItalic()" title="In nghiêng">I</button>
+      <button id="canva-align-left" class="canva-btn" onclick="updateSelectedElementStyle('textAlign', 'left')" title="Căn trái">≡ Trái</button>
+      <button id="canva-align-center" class="canva-btn" onclick="updateSelectedElementStyle('textAlign', 'center')" title="Căn giữa chữ">≡ Giữa</button>
+      <button id="canva-align-right" class="canva-btn" onclick="updateSelectedElementStyle('textAlign', 'right')" title="Căn phải">≡ Phải</button>
+    </div>
   </div>
 
   <!-- MAIN INVITATION STAGE -->
@@ -1091,7 +1159,7 @@
         <div class="open-hint-pill" id="card-open-hint">✦ Chạm vào dấu sáp để mở thư mời ✦</div>
       </div>
 
-      <!-- 2. OPENED SCENE (CENTERED ENVELOPE + RSVP CARD ON RIGHT, NO PORTRAIT) -->
+      <!-- 2. OPENED SCENE -->
       <div id="opened-scene">
         <div class="envelope-assembly">
           <img id="img-open-env-back" class="env-back-layer" alt="" />
@@ -1099,48 +1167,17 @@
           <div class="lace-letter-sheet">
             <img id="img-lace-border" class="lace-bg-img" alt="" />
 
-            <!-- Canva-style Free Positioning Canvas -->
+            <!-- Canva-style Dynamic Free Positioning Canvas -->
             <div class="letter-canvas" id="letter-canvas">
               <div class="center-guide-line" id="center-guide-line"></div>
-
-              <div class="canvas-el" data-el="scriptTitle" id="el-scriptTitle">Thư Mời</div>
-
-              <div class="canvas-el gold-divider" data-el="dividerTop" id="el-dividerTop">
-                <span class="line"></span>
-                <span class="diamond"></span>
-                <span class="line"></span>
-              </div>
-
-              <div class="canvas-el" data-el="salutationPrefix" id="el-salutationPrefix">TRÂN TRỌNG KÍNH MỜI</div>
-              <div class="canvas-el" data-el="guestName" id="el-guestName">Ông Nguyễn Minh Khôi</div>
-              <div class="canvas-el" data-el="guestNote" id="el-guestNote">Trân trọng kính mời cùng chung vui khoảnh khắc tổng kết cuối năm!</div>
-              <div class="canvas-el" data-el="eventTitle" id="el-eventTitle">Đến dự Year End Party</div>
-              <div class="canvas-el" data-el="subtitle" id="el-subtitle">Phòng Truyền hình nước ngoài</div>
-
-              <div class="canvas-el" data-el="labelDate" id="el-labelDate">📅 NGÀY TỔ CHỨC</div>
-              <div class="canvas-el" data-el="eventDate" id="el-eventDate">Thứ Năm, 17 Tháng 12 Năm 2026</div>
-
-              <div class="canvas-el" data-el="labelTime" id="el-labelTime">🕒 THỜI GIAN</div>
-              <div class="canvas-el" data-el="eventTime" id="el-eventTime">17:30 – 22:30</div>
-
-              <div class="canvas-el" data-el="labelVenue" id="el-labelVenue">📍 ĐỊA ĐIỂM</div>
-              <div class="canvas-el" data-el="eventVenue" id="el-eventVenue">Montem Villa | Hòa Bình</div>
-              <div class="canvas-el" data-el="eventAddress" id="el-eventAddress">Số 9 Đại lộ Ven Sông, Hà Nội</div>
-
-              <div class="canvas-el gold-divider" data-el="dividerBottom" id="el-dividerBottom">
-                <span class="line"></span>
-                <span class="diamond"></span>
-                <span class="line"></span>
-              </div>
-
-              <div class="canvas-el" data-el="closingQuote" id="el-closingQuote">Cùng nâng ly chào đón một năm rực rỡ thành công!</div>
+              <div id="canvas-elements-mount"></div>
             </div>
           </div>
 
           <img id="img-open-env-front" class="env-front-pocket" alt="" />
         </div>
 
-        <!-- 3D Flip RSVP Card (Preserved with 3+ options) -->
+        <!-- 3D Flip RSVP Card -->
         <div id="rsvp-card-container" class="rsvp-flip-container">
           <div class="rsvp-flip-inner">
             <div class="rsvp-face rsvp-front">
@@ -1196,10 +1233,10 @@
           <div>
             <h2>1. Chỉnh Sửa Nội Dung Chung & Các Lựa Chọn Phản Hồi (3+ Lựa Chọn)</h2>
             <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-              Muốn kéo thả vị trí, đổi cỡ chữ & phông chữ trực tiếp như Canva, hãy bấm nút <strong>✎ Sửa bố cục như Canva</strong> ở thanh trên cùng.
+              Mọi thay đổi chỉ lưu lên Supabase Cloud sau khi bạn bấm nút <strong>💾 Lưu Nội Dung Lên Cloud</strong>.
             </p>
           </div>
-          <button class="btn-primary-wine" onclick="saveEventSettings()">💾 Lưu Nội Dung Chung</button>
+          <button class="btn-primary-wine" onclick="saveEventSettings()">💾 Lưu Nội Dung Lên Cloud</button>
         </div>
 
         <div class="admin-grid-3">
@@ -1270,7 +1307,7 @@
         </div>
       </div>
 
-      <!-- 2. Guest List Management (Name-focused, No Photo Upload Needed) -->
+      <!-- 2. Guest List Management -->
       <div class="admin-card">
         <div class="admin-card-header">
           <div>
@@ -1304,7 +1341,7 @@
     </div>
   </section>
 
-  <!-- ADD / EDIT GUEST MODAL (SIMPLIFIED WITHOUT PHOTO) -->
+  <!-- ADD / EDIT GUEST MODAL -->
   <div id="guest-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -1352,12 +1389,11 @@
        ========================================================================= */
     const SUPABASE_URL = 'https://wmvtfelhzvcpokmfzjka.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtdnRmZWxoenZjcG9rbWZ6amthIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYwMzAsImV4cCI6MjExMTA5MjAzMH0.yW2URcci_pxREPevhEF8RaoieO5nc6oGk332R1zsywg';
-    const SUPABASE_RECORD_ID = 'yep-2026-v7';
+    const SUPABASE_RECORD_ID = 'yep-2026-v8';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     /* ================= STORAGE & DEFAULT STATE ================= */
-    const LOCAL_STORAGE_KEY = 'yep2026_cloud_backup_v7';
     const ASSET_CACHE_DB = 'yep2026_asset_cache_v2';
 
     const DEFAULT_RSVP_OPTIONS = [
@@ -1366,44 +1402,25 @@
       'Rất tiếc, không thể tham dự'
     ];
 
-    /* Default Canva-style positions & typography for each element on the 434x598 lace card */
-    const DEFAULT_LAYOUT = {
-      scriptTitle:      { top: 64,  left: 36, width: 362, fontFamily: "'Great Vibes', cursive",       fontSize: 38,   color: '#6a0d1b', bold: false, italic: false },
-      dividerTop:       { top: 115, left: 87, width: 260, isDivider: true },
-      salutationPrefix: { top: 132, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",     fontSize: 9.5,  color: '#8e6722', bold: true,  italic: false, letterSpacing: '0.18em' },
-      guestName:        { top: 148, left: 36, width: 362, fontFamily: "'Playfair Display', serif",    fontSize: 18,   color: '#6a0d1b', bold: true,  italic: false },
-      guestNote:        { top: 173, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif",  fontSize: 12,   color: '#4a282c', bold: false, italic: true },
-      eventTitle:       { top: 192, left: 36, width: 362, fontFamily: "'Playfair Display', serif",    fontSize: 15.5, color: '#42070f', bold: true,  italic: false },
-      subtitle:         { top: 214, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",     fontSize: 9,    color: '#6e4f52', bold: true,  italic: false, letterSpacing: '0.12em' },
-      labelDate:        { top: 242, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",     fontSize: 8,    color: '#8e6722', bold: true,  italic: false, letterSpacing: '0.16em' },
-      eventDate:        { top: 254, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif",  fontSize: 14,   color: '#2c1316', bold: true,  italic: false },
-      labelTime:        { top: 277, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",     fontSize: 8,    color: '#8e6722', bold: true,  italic: false, letterSpacing: '0.16em' },
-      eventTime:        { top: 289, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif",  fontSize: 14,   color: '#2c1316', bold: true,  italic: false },
-      labelVenue:       { top: 312, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",     fontSize: 8,    color: '#8e6722', bold: true,  italic: false, letterSpacing: '0.16em' },
-      eventVenue:       { top: 324, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif",  fontSize: 14,   color: '#2c1316', bold: true,  italic: false },
-      eventAddress:     { top: 342, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif",  fontSize: 12,   color: '#6e4f52', bold: false, italic: false },
-      dividerBottom:    { top: 366, left: 87, width: 260, isDivider: true },
-      closingQuote:     { top: 382, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif",  fontSize: 13,   color: '#6a0d1b', bold: true,  italic: true }
-    };
-
-    const ELEMENT_FRIENDLY_NAMES = {
-      scriptTitle: 'Tiêu đề "Thư Mời"',
-      dividerTop: 'Gạch ngăn cách trên',
-      salutationPrefix: 'Dòng "TRÂN TRỌNG KÍNH MỜI"',
-      guestName: 'Tên khách mời',
-      guestNote: 'Lời nhắn dưới tên khách',
-      eventTitle: 'Dòng "Đến dự Year End Party"',
-      subtitle: 'Dòng "Phòng Truyền hình nước ngoài"',
-      labelDate: 'Nhãn Ngày tổ chức',
-      eventDate: 'Ngày tổ chức',
-      labelTime: 'Nhãn Thời gian',
-      eventTime: 'Giờ tổ chức',
-      labelVenue: 'Nhãn Địa điểm',
-      eventVenue: 'Tên địa điểm',
-      eventAddress: 'Địa chỉ chi tiết',
-      dividerBottom: 'Gạch ngăn cách dưới',
-      closingQuote: 'Câu chúc cuối thiệp'
-    };
+    /* Ordered array of Canva-like blocks so users can add, duplicate, reorder, undo, and delete freely */
+    const DEFAULT_ELEMENTS = [
+      { id: 'scriptTitle',      label: 'Tiêu đề chính',       bind: 'scriptTitle',      top: 64,  left: 36, width: 362, fontFamily: "'Great Vibes', cursive",      fontSize: 38,   color: '#6a0d1b', bold: false, italic: false, textAlign: 'center' },
+      { id: 'dividerTop',       label: 'Gạch ngăn cách trên', isDivider: true,           top: 115, left: 87, width: 260 },
+      { id: 'salutationPrefix', label: 'Dòng lời mời',        bind: 'salutationPrefix', top: 132, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",    fontSize: 9.5,  color: '#8e6722', bold: true,  italic: false, textAlign: 'center', letterSpacing: '0.18em' },
+      { id: 'guestName',        label: 'Tên khách mời',       bind: 'guestName',        top: 148, left: 36, width: 362, fontFamily: "'Playfair Display', serif",   fontSize: 18,   color: '#6a0d1b', bold: true,  italic: false, textAlign: 'center' },
+      { id: 'guestNote',        label: 'Lời nhắn riêng',      bind: 'guestNote',        top: 173, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif", fontSize: 12,   color: '#4a282c', bold: false, italic: true,  textAlign: 'center' },
+      { id: 'eventTitle',       label: 'Dòng tên sự kiện',    bind: 'title',            top: 192, left: 36, width: 362, fontFamily: "'Playfair Display', serif",   fontSize: 15.5, color: '#42070f', bold: true,  italic: false, textAlign: 'center' },
+      { id: 'subtitle',         label: 'Đơn vị tổ chức',      bind: 'subtitle',         top: 214, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",    fontSize: 9,    color: '#6e4f52', bold: true,  italic: false, textAlign: 'center', letterSpacing: '0.12em' },
+      { id: 'labelDate',        label: 'Nhãn Ngày',           bind: 'labelDate',        top: 242, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",    fontSize: 8,    color: '#8e6722', bold: true,  italic: false, textAlign: 'center', letterSpacing: '0.16em' },
+      { id: 'eventDate',        label: 'Ngày tổ chức',        bind: 'date',             top: 254, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif", fontSize: 14,   color: '#2c1316', bold: true,  italic: false, textAlign: 'center' },
+      { id: 'labelTime',        label: 'Nhãn Thời gian',      bind: 'labelTime',        top: 277, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",    fontSize: 8,    color: '#8e6722', bold: true,  italic: false, textAlign: 'center', letterSpacing: '0.16em' },
+      { id: 'eventTime',        label: 'Giờ tổ chức',         bind: 'time',             top: 289, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif", fontSize: 14,   color: '#2c1316', bold: true,  italic: false, textAlign: 'center' },
+      { id: 'labelVenue',       label: 'Nhãn Địa điểm',       bind: 'labelVenue',       top: 312, left: 36, width: 362, fontFamily: "'Montserrat', sans-serif",    fontSize: 8,    color: '#8e6722', bold: true,  italic: false, textAlign: 'center', letterSpacing: '0.16em' },
+      { id: 'eventVenue',       label: 'Tên địa điểm',        bind: 'venue',            top: 324, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif", fontSize: 14,   color: '#2c1316', bold: true,  italic: false, textAlign: 'center' },
+      { id: 'eventAddress',     label: 'Địa chỉ chi tiết',    bind: 'address',          top: 342, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif", fontSize: 12,   color: '#6e4f52', bold: false, italic: false, textAlign: 'center' },
+      { id: 'dividerBottom',    label: 'Gạch ngăn cách dưới', isDivider: true,           top: 366, left: 87, width: 260 },
+      { id: 'closingQuote',     label: 'Câu chúc cuối thiệp', bind: 'quote',            top: 382, left: 36, width: 362, fontFamily: "'Cormorant Garamond', serif", fontSize: 13,   color: '#6a0d1b', bold: true,  italic: true,  textAlign: 'center' }
+    ];
 
     const DEFAULT_STATE = {
       event: {
@@ -1423,7 +1440,7 @@
         rsvpQuestion: 'Quý khách xác nhận tham gia cùng chúng tôi chứ?',
         rsvpOptions: DEFAULT_RSVP_OPTIONS
       },
-      layout: JSON.parse(JSON.stringify(DEFAULT_LAYOUT)),
+      elements: JSON.parse(JSON.stringify(DEFAULT_ELEMENTS)),
       guests: [
         {
           id: 'khach-01',
@@ -1444,7 +1461,8 @@
       ]
     };
 
-    let appState = loadLocalBackup();
+    /* Cloud-first state: edits stay in memory draft until explicitly saved to Supabase */
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let processedAssets = {
       closedEnv: '',
       openEnvBack: '',
@@ -1454,18 +1472,43 @@
     let currentGuestId = appState.guests[0]?.id || 'khach-01';
     let pendingRsvpChoice = DEFAULT_RSVP_OPTIONS[0];
     let isCanvaMode = false;
-    let selectedCanvasElKey = 'scriptTitle';
+    let selectedElementId = 'scriptTitle';
+    let undoStack = [];
+    let hasUnsavedCanvaChanges = false;
 
-    function mergeLayout(savedLayout) {
-      const result = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
-      if (savedLayout && typeof savedLayout === 'object') {
-        Object.keys(result).forEach(k => {
-          if (savedLayout[k]) {
-            result[k] = { ...result[k], ...savedLayout[k] };
-          }
-        });
+    function markUnsaved(dirty) {
+      hasUnsavedCanvaChanges = dirty;
+      const dot = document.getElementById('canva-unsaved-dot');
+      if (dot) dot.classList.toggle('show', dirty);
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify({
+        event: appState.event,
+        elements: appState.elements
+      }));
+      if (undoStack.length > 40) undoStack.shift();
+      updateUndoButton();
+      markUnsaved(true);
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('canva-undo-btn');
+      if (btn) btn.disabled = undoStack.length === 0;
+    }
+
+    function undoCanvasChange() {
+      if (undoStack.length === 0) return;
+      const prev = JSON.parse(undoStack.pop());
+      appState.event = prev.event;
+      appState.elements = prev.elements;
+      updateUndoButton();
+      if (!appState.elements.some(e => e.id === selectedElementId)) {
+        selectedElementId = appState.elements[0]?.id || '';
       }
-      return result;
+      renderCurrentInvitation();
+      if (isCanvaMode) selectCanvasElement(selectedElementId);
+      showToast('↶ Đã hoàn tác thao tác vừa rồi');
     }
 
     function isDeclineOption(label) {
@@ -1485,25 +1528,6 @@
       return `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())} - ${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
     }
 
-    function loadLocalBackup() {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const mergedEvent = { ...DEFAULT_STATE.event, ...(parsed.event || {}) };
-          if (!Array.isArray(mergedEvent.rsvpOptions) || mergedEvent.rsvpOptions.length < 2) {
-            mergedEvent.rsvpOptions = DEFAULT_RSVP_OPTIONS;
-          }
-          return {
-            event: mergedEvent,
-            layout: mergeLayout(parsed.layout),
-            guests: Array.isArray(parsed.guests) && parsed.guests.length ? parsed.guests : DEFAULT_STATE.guests
-          };
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
-
     function updateCloudBadge(text, ok = true) {
       const badge = document.getElementById('cloud-status-badge');
       if (!badge) return;
@@ -1514,7 +1538,7 @@
 
     async function syncFromSupabase(notifyDiff = false) {
       try {
-        updateCloudBadge('↻ Đang đồng bộ Supabase...', true);
+        updateCloudBadge('↻ Đang tải từ Supabase...', true);
         const { data, error } = await supabaseClient
           .from('invitation_store')
           .select('payload')
@@ -1543,14 +1567,18 @@
             mergedEvent.rsvpOptions = DEFAULT_RSVP_OPTIONS;
           }
 
+          const loadedElements = Array.isArray(data.payload.elements) && data.payload.elements.length
+            ? data.payload.elements
+            : JSON.parse(JSON.stringify(DEFAULT_ELEMENTS));
+
           appState = {
             event: mergedEvent,
-            layout: mergeLayout(data.payload.layout),
+            elements: loadedElements,
             guests: newGuests
           };
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+          markUnsaved(false);
         } else {
-          await saveAppState(true);
+          await saveAppStateToCloud(true);
         }
         updateCloudBadge('● Đã đồng bộ Supabase Cloud', true);
       } catch (err) {
@@ -1563,14 +1591,10 @@
       await syncFromSupabase(true);
       renderCurrentInvitation();
       renderAdminTable();
-      showToast('Đã cập nhật dữ liệu mới nhất từ Supabase!');
+      showToast('Đã đồng bộ dữ liệu mới nhất từ Supabase Cloud!');
     }
 
-    async function saveAppState(silent = false) {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {}
-
+    async function saveAppStateToCloud(silent = false) {
       try {
         updateCloudBadge('↻ Đang lưu lên Cloud...', true);
         const { error } = await supabaseClient
@@ -1582,11 +1606,12 @@
           });
 
         if (error) throw error;
+        markUnsaved(false);
         updateCloudBadge('● Đã lưu lên Supabase Cloud', true);
       } catch (err) {
         console.error('Supabase save error:', err);
         updateCloudBadge('● Lỗi lưu Cloud', false);
-        if (!silent) showToast('Lỗi lưu Supabase! Hãy kiểm tra lại kết nối.');
+        if (!silent) showToast('Lỗi lưu Supabase! Hãy kiểm tra kết nối mạng.');
       }
     }
 
@@ -1779,30 +1804,54 @@
       document.getElementById('rsvp-card-container').classList.remove('is-flipped');
     }
 
-    /* ================= APPLY CANVA LAYOUT & STYLES TO CARD ================= */
-    function applyLayoutToCanvasElements() {
-      const layout = appState.layout || DEFAULT_LAYOUT;
-      Object.keys(layout).forEach(key => {
-        const el = document.getElementById('el-' + key);
-        const cfg = layout[key];
-        if (!el || !cfg) return;
+    /* ================= RESOLVE TEXT FOR EACH CANVAS ELEMENT ================= */
+    function getElementDisplayText(elCfg, guest) {
+      if (elCfg.isDivider) return '';
+      if (elCfg.bind === 'guestName') return guest ? guest.name : '';
+      if (elCfg.bind === 'guestNote') return guest ? (guest.note || '') : '';
+      if (elCfg.bind && appState.event[elCfg.bind] !== undefined) {
+        return appState.event[elCfg.bind];
+      }
+      return elCfg.text || '';
+    }
 
-        el.style.top = cfg.top + 'px';
-        el.style.left = cfg.left + 'px';
-        el.style.width = cfg.width + 'px';
+    function renderCanvasElements() {
+      const mount = document.getElementById('canvas-elements-mount');
+      const guest = appState.guests.find(g => g.id === currentGuestId) || appState.guests[0];
+      if (!mount) return;
 
-        if (!cfg.isDivider) {
-          el.style.fontFamily = cfg.fontFamily;
-          el.style.fontSize = cfg.fontSize + 'px';
-          el.style.color = cfg.color;
-          el.style.fontWeight = cfg.bold ? '700' : '400';
-          el.style.fontStyle = cfg.italic ? 'italic' : 'normal';
-          if (cfg.letterSpacing) el.style.letterSpacing = cfg.letterSpacing;
+      mount.innerHTML = '';
+      appState.elements.forEach((cfg) => {
+        const div = document.createElement('div');
+        div.className = 'canvas-el' + (cfg.isDivider ? ' gold-divider' : '');
+        if (isCanvaMode && cfg.id === selectedElementId) {
+          div.classList.add('selected-el');
         }
+        div.dataset.elId = cfg.id;
+        div.id = 'el-' + cfg.id;
+
+        div.style.top = cfg.top + 'px';
+        div.style.left = cfg.left + 'px';
+        div.style.width = cfg.width + 'px';
+
+        if (cfg.isDivider) {
+          div.innerHTML = '<span class="line"></span><span class="diamond"></span><span class="line"></span>';
+        } else {
+          div.style.fontFamily = cfg.fontFamily || "'Cormorant Garamond', serif";
+          div.style.fontSize = (cfg.fontSize || 14) + 'px';
+          div.style.color = cfg.color || '#2c1316';
+          div.style.fontWeight = cfg.bold ? '700' : '400';
+          div.style.fontStyle = cfg.italic ? 'italic' : 'normal';
+          div.style.textAlign = cfg.textAlign || 'center';
+          if (cfg.letterSpacing) div.style.letterSpacing = cfg.letterSpacing;
+          div.textContent = getElementDisplayText(cfg, guest);
+        }
+
+        mount.appendChild(div);
       });
     }
 
-    /* ================= CANVA VISUAL DRAG & TYPOGRAPHY EDITOR ================= */
+    /* ================= CANVA VISUAL STUDIO CONTROLS ================= */
     function toggleCanvaEditMode(forceState) {
       isCanvaMode = typeof forceState === 'boolean' ? forceState : !isCanvaMode;
       const btn = document.getElementById('btn-canva-mode');
@@ -1815,99 +1864,250 @@
         btn.classList.add('editing');
         btn.textContent = '✓ Đang sửa bố cục';
         toolbar.classList.add('visible');
-        selectCanvasElement(selectedCanvasElKey);
+        renderCanvasElements();
+        selectCanvasElement(selectedElementId);
       } else {
         document.body.classList.remove('canva-edit-mode');
         btn.classList.remove('editing');
         btn.textContent = '✎ Sửa bố cục như Canva';
         toolbar.classList.remove('visible');
-        document.querySelectorAll('.canvas-el').forEach(e => e.classList.remove('selected-el'));
+        renderCanvasElements();
       }
     }
 
-    function selectCanvasElement(key) {
-      selectedCanvasElKey = key;
+    function selectCanvasElement(id) {
+      const found = appState.elements.find(e => e.id === id) || appState.elements[0];
+      if (!found) return;
+      selectedElementId = found.id;
+
       document.querySelectorAll('.canvas-el').forEach(e => e.classList.remove('selected-el'));
-      const el = document.getElementById('el-' + key);
-      if (el) el.classList.add('selected-el');
+      const domEl = document.getElementById('el-' + found.id);
+      if (domEl) domEl.classList.add('selected-el');
 
-      const cfg = appState.layout[key];
-      document.getElementById('selected-el-label').textContent = ELEMENT_FRIENDLY_NAMES[key] || key;
+      document.getElementById('selected-el-label').textContent = found.label || 'Ô nội dung';
 
-      const isText = cfg && !cfg.isDivider;
+      const isText = !found.isDivider;
+      const isGuestBound = found.bind === 'guestName' || found.bind === 'guestNote';
+
+      const textInput = document.getElementById('canva-text-input');
+      textInput.disabled = !isText || isGuestBound;
+      if (!isText) {
+        textInput.value = '(Đường gạch trang trí)';
+      } else if (isGuestBound) {
+        textInput.value = '(Tên khách tự động đổi theo từng link)';
+      } else {
+        const guest = appState.guests.find(g => g.id === currentGuestId) || appState.guests[0];
+        textInput.value = getElementDisplayText(found, guest);
+      }
+
       document.getElementById('canva-font-select').disabled = !isText;
       document.getElementById('canva-size-input').disabled = !isText;
       document.getElementById('canva-color-input').disabled = !isText;
       document.getElementById('canva-bold-btn').disabled = !isText;
       document.getElementById('canva-italic-btn').disabled = !isText;
+      document.getElementById('canva-align-left').disabled = !isText;
+      document.getElementById('canva-align-center').disabled = !isText;
+      document.getElementById('canva-align-right').disabled = !isText;
+      document.getElementById('canva-delete-btn').disabled = (found.bind === 'guestName');
 
       if (isText) {
-        document.getElementById('canva-font-select').value = cfg.fontFamily;
-        document.getElementById('canva-size-input').value = cfg.fontSize;
-        document.getElementById('canva-color-input').value = cfg.color;
-        document.getElementById('canva-bold-btn').classList.toggle('active', Boolean(cfg.bold));
-        document.getElementById('canva-italic-btn').classList.toggle('active', Boolean(cfg.italic));
+        document.getElementById('canva-font-select').value = found.fontFamily;
+        document.getElementById('canva-size-input').value = found.fontSize;
+        document.getElementById('canva-color-input').value = found.color;
+        document.getElementById('canva-bold-btn').classList.toggle('active', Boolean(found.bold));
+        document.getElementById('canva-italic-btn').classList.toggle('active', Boolean(found.italic));
+        const al = found.textAlign || 'center';
+        document.getElementById('canva-align-left').classList.toggle('active', al === 'left');
+        document.getElementById('canva-align-center').classList.toggle('active', al === 'center');
+        document.getElementById('canva-align-right').classList.toggle('active', al === 'right');
       }
     }
 
+    function updateSelectedElementText(newText) {
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
+      if (!cfg || cfg.isDivider || cfg.bind === 'guestName' || cfg.bind === 'guestNote') return;
+
+      if (!window.__typingUndoArmed) {
+        pushUndoSnapshot();
+        window.__typingUndoArmed = true;
+        clearTimeout(window.__typingUndoTimer);
+        window.__typingUndoTimer = setTimeout(() => { window.__typingUndoArmed = false; }, 1200);
+      }
+
+      if (cfg.bind && appState.event[cfg.bind] !== undefined) {
+        appState.event[cfg.bind] = newText;
+      } else {
+        cfg.text = newText;
+      }
+      renderCanvasElements();
+    }
+
     function updateSelectedElementStyle(prop, val) {
-      if (!selectedCanvasElKey || !appState.layout[selectedCanvasElKey]) return;
-      appState.layout[selectedCanvasElKey][prop] = val;
-      applyLayoutToCanvasElements();
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
+      if (!cfg || cfg.isDivider) return;
+      pushUndoSnapshot();
+      cfg[prop] = val;
+      renderCanvasElements();
+      selectCanvasElement(cfg.id);
     }
 
     function toggleSelectedBold() {
-      const cfg = appState.layout[selectedCanvasElKey];
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
       if (!cfg || cfg.isDivider) return;
+      pushUndoSnapshot();
       cfg.bold = !cfg.bold;
-      document.getElementById('canva-bold-btn').classList.toggle('active', cfg.bold);
-      applyLayoutToCanvasElements();
+      renderCanvasElements();
+      selectCanvasElement(cfg.id);
     }
 
     function toggleSelectedItalic() {
-      const cfg = appState.layout[selectedCanvasElKey];
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
       if (!cfg || cfg.isDivider) return;
+      pushUndoSnapshot();
       cfg.italic = !cfg.italic;
-      document.getElementById('canva-italic-btn').classList.toggle('active', cfg.italic);
-      applyLayoutToCanvasElements();
+      renderCanvasElements();
+      selectCanvasElement(cfg.id);
+    }
+
+    function addCustomTextElement() {
+      pushUndoSnapshot();
+      const newId = 'custom-' + String(Date.now()).slice(-5);
+      const newEl = {
+        id: newId,
+        label: 'Ô chữ mới',
+        text: 'Nhập nội dung mới tại đây',
+        top: 230,
+        left: 36,
+        width: 362,
+        fontFamily: "'Cormorant Garamond', serif",
+        fontSize: 14,
+        color: '#6a0d1b',
+        bold: false,
+        italic: true,
+        textAlign: 'center'
+      };
+      appState.elements.push(newEl);
+      renderCanvasElements();
+      selectCanvasElement(newId);
+      const input = document.getElementById('canva-text-input');
+      input.focus();
+      input.select();
+      showToast('Đã thêm ô chữ mới! Kéo thả tới vị trí mong muốn.');
+    }
+
+    function duplicateSelectedElement() {
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
+      if (!cfg) return;
+      pushUndoSnapshot();
+
+      const guest = appState.guests.find(g => g.id === currentGuestId) || appState.guests[0];
+      const copy = JSON.parse(JSON.stringify(cfg));
+      copy.id = 'copy-' + String(Date.now()).slice(-5);
+      copy.label = (cfg.label || 'Ô chữ') + ' (Bản sao)';
+      copy.top = Math.min(410, cfg.top + 22);
+
+      // Detach dynamic guest/event binding on duplicate so user can freely edit its text independently
+      if (!copy.isDivider) {
+        copy.text = getElementDisplayText(cfg, guest);
+        delete copy.bind;
+      }
+
+      appState.elements.push(copy);
+      renderCanvasElements();
+      selectCanvasElement(copy.id);
+      showToast('⧉ Đã sao chép ô nội dung!');
+    }
+
+    function deleteSelectedElement() {
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
+      if (!cfg || cfg.bind === 'guestName') {
+        showToast('Không thể xóa ô Tên khách mời chính!');
+        return;
+      }
+      pushUndoSnapshot();
+      appState.elements = appState.elements.filter(e => e.id !== selectedElementId);
+      selectedElementId = appState.elements[0]?.id || '';
+      renderCanvasElements();
+      selectCanvasElement(selectedElementId);
+      showToast('🗑 Đã xóa ô đang chọn (bấm Hoàn tác nếu muốn khôi phục)');
+    }
+
+    function centerSelectedElement() {
+      const cfg = appState.elements.find(e => e.id === selectedElementId);
+      if (!cfg) return;
+      pushUndoSnapshot();
+      cfg.left = Math.round((434 - cfg.width) / 2);
+      if (!cfg.isDivider) cfg.textAlign = 'center';
+      renderCanvasElements();
+      selectCanvasElement(cfg.id);
+      flashCenterGuide();
+    }
+
+    function alignAllElementsCenter() {
+      pushUndoSnapshot();
+      appState.elements.forEach(cfg => {
+        cfg.left = Math.round((434 - cfg.width) / 2);
+        if (!cfg.isDivider) cfg.textAlign = 'center';
+      });
+      renderCanvasElements();
+      selectCanvasElement(selectedElementId);
+      flashCenterGuide();
+      showToast('⫼ Đã căn giữa toàn bộ nội dung theo trục giữa tờ thiệp!');
+    }
+
+    function flashCenterGuide() {
+      const guide = document.getElementById('center-guide-line');
+      guide.classList.add('active');
+      clearTimeout(window.__guideTimer);
+      window.__guideTimer = setTimeout(() => guide.classList.remove('active'), 800);
     }
 
     function resetCanvasLayoutToDefault() {
-      appState.layout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
-      applyLayoutToCanvasElements();
-      selectCanvasElement(selectedCanvasElKey);
-      showToast('Đã khôi phục vị trí và cỡ chữ mặc định!');
+      pushUndoSnapshot();
+      appState.elements = JSON.parse(JSON.stringify(DEFAULT_ELEMENTS));
+      selectedElementId = appState.elements[0].id;
+      renderCanvasElements();
+      selectCanvasElement(selectedElementId);
+      showToast('Đã khôi phục bố cục mặc định (bấm Lưu Lên Cloud để áp dụng).');
     }
 
     async function saveCanvaLayoutToCloud() {
-      await saveAppState(true);
+      await saveAppStateToCloud(true);
       toggleCanvaEditMode(false);
-      showToast('Đã lưu bố cục & kiểu chữ lên Cloud cho tất cả khách mời!');
+      showToast('💾 Đã lưu bố cục & nội dung lên Supabase Cloud!');
     }
 
-    function initCanvaDragHandlers() {
+    function initCanvaDragAndInlineEditHandlers() {
       const canvas = document.getElementById('letter-canvas');
       const guide = document.getElementById('center-guide-line');
-      let draggingKey = null;
+      let draggingId = null;
+      let hasMovedDuringDrag = false;
       let startX = 0, startY = 0;
       let origLeft = 0, origTop = 0;
 
       canvas.addEventListener('pointerdown', (e) => {
         if (!isCanvaMode) return;
         const target = e.target.closest('.canvas-el');
-        if (!target) return;
+        if (!target || target.getAttribute('contenteditable') === 'true') return;
 
-        draggingKey = target.dataset.el;
-        selectCanvasElement(draggingKey);
+        draggingId = target.dataset.elId;
+        hasMovedDuringDrag = false;
+        selectCanvasElement(draggingId);
+        const cfg = appState.elements.find(el => el.id === draggingId);
+        if (!cfg) return;
+
         startX = e.clientX;
         startY = e.clientY;
-        origLeft = appState.layout[draggingKey].left;
-        origTop = appState.layout[draggingKey].top;
+        origLeft = cfg.left;
+        origTop = cfg.top;
         target.setPointerCapture(e.pointerId);
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!isCanvaMode || !draggingKey) return;
+        if (!isCanvaMode || !draggingId) return;
+        const cfg = appState.elements.find(el => el.id === draggingId);
+        if (!cfg) return;
+
         const scaler = document.getElementById('stage-scaler');
         const rect = scaler.getBoundingClientRect();
         const currentScale = rect.width / 1040 || 1;
@@ -1915,11 +2115,17 @@
         const dx = (e.clientX - startX) / currentScale;
         const dy = (e.clientY - startY) / currentScale;
 
-        const cfg = appState.layout[draggingKey];
+        if (!hasMovedDuringDrag && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+          pushUndoSnapshot();
+          hasMovedDuringDrag = true;
+        }
+
+        if (!hasMovedDuringDrag) return;
+
         let nextLeft = Math.round(origLeft + dx);
         let nextTop = Math.round(origTop + dy);
 
-        // Magnetic center snap (card width = 434px, center = 217px)
+        // Magnetic center snap (card width = 434px)
         const defaultCenterLeft = Math.round((434 - cfg.width) / 2);
         if (Math.abs(nextLeft - defaultCenterLeft) <= 8) {
           nextLeft = defaultCenterLeft;
@@ -1931,12 +2137,64 @@
         nextTop = Math.max(20, Math.min(430, nextTop));
         cfg.left = nextLeft;
         cfg.top = nextTop;
-        applyLayoutToCanvasElements();
+
+        const domEl = document.getElementById('el-' + cfg.id);
+        if (domEl) {
+          domEl.style.left = nextLeft + 'px';
+          domEl.style.top = nextTop + 'px';
+        }
       });
 
       canvas.addEventListener('pointerup', () => {
-        draggingKey = null;
+        draggingId = null;
         guide.classList.remove('active');
+      });
+
+      // Double-click directly on any text box to edit inline like Canva
+      canvas.addEventListener('dblclick', (e) => {
+        if (!isCanvaMode) return;
+        const target = e.target.closest('.canvas-el');
+        if (!target) return;
+        const cfg = appState.elements.find(el => el.id === target.dataset.elId);
+        if (!cfg || cfg.isDivider || cfg.bind === 'guestName' || cfg.bind === 'guestNote') return;
+
+        target.setAttribute('contenteditable', 'true');
+        target.focus();
+        document.execCommand('selectAll', false, null);
+
+        const finishInlineEdit = () => {
+          target.removeAttribute('contenteditable');
+          const updated = target.textContent.trim();
+          if (updated && updated !== getElementDisplayText(cfg, null)) {
+            pushUndoSnapshot();
+            if (cfg.bind && appState.event[cfg.bind] !== undefined) {
+              appState.event[cfg.bind] = updated;
+            } else {
+              cfg.text = updated;
+            }
+          }
+          renderCanvasElements();
+          selectCanvasElement(cfg.id);
+          target.removeEventListener('blur', finishInlineEdit);
+        };
+
+        target.addEventListener('blur', finishInlineEdit);
+        target.addEventListener('keydown', (ke) => {
+          if (ke.key === 'Enter') {
+            ke.preventDefault();
+            target.blur();
+          }
+        });
+      });
+
+      // Keyboard shortcut Cmd+Z / Ctrl+Z for Undo in Canva mode
+      window.addEventListener('keydown', (e) => {
+        if (!isCanvaMode) return;
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+          if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.isContentEditable)) return;
+          e.preventDefault();
+          undoCanvasChange();
+        }
       });
     }
 
@@ -1960,23 +2218,8 @@
 
       const ev = appState.event;
       document.getElementById('card-open-hint').textContent = ev.openHint;
-      document.getElementById('el-scriptTitle').textContent = ev.scriptTitle;
-      document.getElementById('el-salutationPrefix').textContent = ev.salutationPrefix;
-      document.getElementById('el-guestName').textContent = guest.name;
-      document.getElementById('el-guestNote').textContent = guest.note || '';
-      document.getElementById('el-eventTitle').textContent = ev.title;
-      document.getElementById('el-subtitle').textContent = ev.subtitle;
 
-      document.getElementById('el-labelDate').textContent = ev.labelDate;
-      document.getElementById('el-eventDate').textContent = ev.date;
-      document.getElementById('el-labelTime').textContent = ev.labelTime;
-      document.getElementById('el-eventTime').textContent = ev.time;
-      document.getElementById('el-labelVenue').textContent = ev.labelVenue;
-      document.getElementById('el-eventVenue').textContent = ev.venue;
-      document.getElementById('el-eventAddress').textContent = ev.address;
-      document.getElementById('el-closingQuote').textContent = ev.quote;
-
-      applyLayoutToCanvasElements();
+      renderCanvasElements();
 
       document.getElementById('card-rsvp-question').textContent = ev.rsvpQuestion;
       renderRsvpButtons();
@@ -2024,7 +2267,7 @@
       guest.rsvpAt = timestamp;
       guest.message = msgText;
 
-      await saveAppState(true);
+      await saveAppStateToCloud(true);
       renderCurrentInvitation();
       renderAdminTable();
       showToast(`Cảm ơn ${guest.name}! Đã ghi nhận "${pendingRsvpChoice}" lúc ${timestamp}.`);
@@ -2102,9 +2345,9 @@
         ev.rsvpOptions = parsedOptions;
       }
 
-      await saveAppState();
+      await saveAppStateToCloud(false);
       renderCurrentInvitation();
-      showToast('Đã lưu & đồng bộ nội dung thư mời lên Cloud!');
+      showToast('💾 Đã lưu nội dung chung lên Supabase Cloud!');
     }
 
     function syncGuestDropdown() {
@@ -2233,7 +2476,7 @@
         showToast('Đã thêm khách mời mới & lưu lên Cloud!');
       }
 
-      await saveAppState(true);
+      await saveAppStateToCloud(true);
       closeGuestModal();
       renderAdminTable();
       renderCurrentInvitation();
@@ -2246,7 +2489,7 @@
       }
       appState.guests = appState.guests.filter(g => g.id !== id);
       if (currentGuestId === id) currentGuestId = appState.guests[0].id;
-      await saveAppState(true);
+      await saveAppStateToCloud(true);
       renderAdminTable();
       renderCurrentInvitation();
       showToast('Đã xóa khách mời khỏi danh sách.');
@@ -2293,6 +2536,9 @@
           { event: '*', schema: 'public', table: 'invitation_store', filter: `id=eq.${SUPABASE_RECORD_ID}` },
           (payload) => {
             if (payload.new && payload.new.payload) {
+              // Avoid overwriting active unsaved Canva edits while user is designing
+              if (isCanvaMode && hasUnsavedCanvaChanges) return;
+
               const oldGuestsMap = new Map(appState.guests.map(g => [g.id, g]));
               const incoming = payload.new.payload;
               const newGuests = incoming.guests || appState.guests;
@@ -2313,10 +2559,11 @@
 
               appState = {
                 event: mergedEvent,
-                layout: mergeLayout(incoming.layout),
+                elements: Array.isArray(incoming.elements) && incoming.elements.length
+                  ? incoming.elements
+                  : appState.elements,
                 guests: newGuests
               };
-              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
               renderCurrentInvitation();
               renderAdminTable();
             }
@@ -2332,12 +2579,10 @@
 
       if (isGuestMode) {
         document.body.classList.add('guest-mode');
-        const foundLocal = appState.guests.find(g => g.id === guestParam);
-        if (foundLocal) currentGuestId = foundLocal.id;
       }
 
       fitDesktopStageToViewport();
-      initCanvaDragHandlers();
+      initCanvaDragAndInlineEditHandlers();
 
       await Promise.all([
         resolveAllAssets(),
