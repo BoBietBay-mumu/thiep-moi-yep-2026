@@ -1015,7 +1015,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
-      align-items: end;
+      align-items: start;
     }
 
     .form-group {
@@ -1540,7 +1540,7 @@
           <div>
             <h2>🎵 Nhạc Nền (.MP4) Dùng Chung & Hiệu Ứng Tuyết Rơi Lưa Thưa</h2>
             <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-              Tải file <strong>.mp4</strong> từ máy hoặc nhập đường dẫn file <strong>.mp4</strong> dùng chung cho toàn bộ thiệp, đồng thời bật/tắt hiệu ứng tuyết rơi.
+              Tải file <strong>.mp4</strong> từ máy hoặc nhập đường dẫn file <strong>.mp4</strong> dùng chung cho toàn bộ thiệp, đồng thời bật/tắt mặc định nhạc & hiệu ứng tuyết rơi.
             </p>
           </div>
           <button class="btn-primary-wine" onclick="saveEventSettings()">💾 Lưu Cài Đặt Lên Cloud</button>
@@ -1560,13 +1560,22 @@
           </div>
 
           <div class="form-group">
-            <label>Hiệu ứng tuyết rơi lưa thưa</label>
-            <label class="checkbox-card-row">
-              <input id="input-snow-enabled" type="checkbox" onchange="handleSnowToggleAdmin(this.checked)" />
-              <span style="font-size: 12.5px; font-weight: 600; color: var(--wine-dark);">
-                ❄ Bật hiệu ứng tuyết rơi lưa thưa mặc định cho thiệp
-              </span>
-            </label>
+            <label>Tùy chọn bật/tắt mặc định cho toàn bộ thiệp</label>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <label class="checkbox-card-row">
+                <input id="input-audio-enabled" type="checkbox" onchange="handleAudioToggleAdmin(this.checked)" />
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--wine-dark);">
+                  🔊 Bật nhạc nền (.mp4) mặc định khi hiện thiệp
+                </span>
+              </label>
+
+              <label class="checkbox-card-row">
+                <input id="input-snow-enabled" type="checkbox" onchange="handleSnowToggleAdmin(this.checked)" />
+                <span style="font-size: 12.5px; font-weight: 600; color: var(--wine-dark);">
+                  ❄ Bật hiệu ứng tuyết rơi lưa thưa mặc định cho thiệp
+                </span>
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -1607,7 +1616,7 @@
           <div>
             <h2>2. Danh Sách Khách Mời Cá Nhân Hóa & Phản Hồi Từ Khách</h2>
             <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
-              Có thể tắt sẵn nhạc & hiệu ứng tuyết ngay từ đầu cho từng khách riêng biệt nếu muốn giữ sự trang nhã, tối giản.
+              Tự động gộp và lưu toàn bộ khách mời lên Cloud. Có thể tắt sẵn nhạc & hiệu ứng tuyết ngay từ đầu cho từng khách riêng biệt.
             </p>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1687,11 +1696,12 @@
 
   <script>
     /* =========================================================================
-       1. CẤU HÌNH SUPABASE CỦA BẠN
+       1. CẤU HÌNH SUPABASE CỦA BẠN (CỐ ĐỊNH ID ĐỂ KHÔNG BAO GIỜ MẤT KHÁCH MỜI)
        ========================================================================= */
     const SUPABASE_URL = 'https://wmvtfelhzvcpokmfzjka.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtdnRmZWxoenZjcG9rbWZ6amthIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MTYwMzAsImV4cCI6MjExMTA5MjAzMH0.yW2URcci_pxREPevhEF8RaoieO5nc6oGk332R1zsywg';
-    const SUPABASE_RECORD_ID = 'yep-2026-10';
+    const SUPABASE_RECORD_ID = 'yep-2026-v10';
+    const ALL_HISTORICAL_IDS = ['yep-2026-v10', 'yep-2026-v9', 'yep-2026-v8', 'yep-2026-v7', 'yep-2026-main'];
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1741,6 +1751,7 @@
         rsvpOptions: DEFAULT_RSVP_OPTIONS,
         audioUrl: '',
         audioName: '',
+        audioEnabled: true,
         snowEnabled: true
       },
       elements: JSON.parse(JSON.stringify(DEFAULT_ELEMENTS)),
@@ -1865,7 +1876,7 @@
       if (canvas) canvas.classList.toggle('active', isSnowActive);
     }
 
-    /* Applies guest-specific quiet preference vs shared defaults when viewing a card */
+    /* Applies guest-specific quiet preference vs global defaults when viewing a card */
     async function applyGuestMediaPreferences(autoPlayIfAllowed = false) {
       const guest = getCurrentGuest();
       const isQuietGuest = Boolean(guest && guest.disableEffects);
@@ -1877,6 +1888,12 @@
       }
 
       setSnowEffectState(Boolean(appState.event?.snowEnabled));
+
+      const globalAudioEnabled = appState.event?.audioEnabled !== false;
+      if (!globalAudioEnabled) {
+        pauseBackgroundMp4();
+        return;
+      }
 
       if (autoPlayIfAllowed && getEffectiveAudioSource()) {
         await playBackgroundMp4();
@@ -1895,7 +1912,9 @@
       document.getElementById('input-audio-url').value = appState.event.audioUrl;
       document.getElementById('audio-file-status').textContent =
         `Đã chọn file: ${file.name} (Nhớ upload file này lên GitHub nếu gửi link cho người khác)`;
-      playBackgroundMp4();
+      if (appState.event.audioEnabled !== false) {
+        playBackgroundMp4();
+      }
       showToast(`🎵 Đã nạp file nhạc "${file.name}"!`);
     }
 
@@ -1904,6 +1923,15 @@
       document.getElementById('audio-file-status').textContent = appState.event.audioUrl
         ? `Đường dẫn nhạc: ${appState.event.audioUrl}`
         : 'Chưa chọn file nhạc .mp4';
+    }
+
+    function handleAudioToggleAdmin(checked) {
+      appState.event.audioEnabled = checked;
+      if (!checked) {
+        pauseBackgroundMp4();
+      } else if (getEffectiveAudioSource()) {
+        playBackgroundMp4();
+      }
     }
 
     function handleSnowToggleAdmin(checked) {
@@ -2026,22 +2054,47 @@
     async function syncFromSupabase(notifyDiff = false) {
       try {
         updateCloudBadge('↻ Đang tải từ Supabase...', true);
-        const { data, error } = await supabaseClient
+        const { data: rows, error } = await supabaseClient
           .from('invitation_store')
-          .select('payload')
-          .eq('id', SUPABASE_RECORD_ID)
-          .maybeSingle();
+          .select('id, payload, updated_at')
+          .in('id', ALL_HISTORICAL_IDS);
 
         if (error) throw error;
 
-        if (data && data.payload) {
+        if (rows && rows.length > 0) {
+          const currentRow = rows.find(r => r.id === SUPABASE_RECORD_ID) || rows[0];
+          const payload = currentRow.payload || {};
+
+          // Automatically recover & merge all unique guests across historical rows
+          const guestByName = new Map();
+          const orderedRows = [
+            ...rows.filter(r => r.id === SUPABASE_RECORD_ID),
+            ...rows.filter(r => r.id !== SUPABASE_RECORD_ID)
+          ];
+
+          orderedRows.forEach(r => {
+            const list = r.payload?.guests;
+            if (Array.isArray(list)) {
+              list.forEach(g => {
+                if (!g || !g.name) return;
+                const key = g.name.trim().toLowerCase();
+                const existing = guestByName.get(key);
+                if (!existing) {
+                  guestByName.set(key, { ...g });
+                } else if (!existing.rsvp && g.rsvp) {
+                  existing.rsvp = g.rsvp;
+                  existing.rsvpAt = g.rsvpAt || existing.rsvpAt;
+                  existing.message = g.message || existing.message;
+                }
+              });
+            }
+          });
+
+          const mergedGuests = Array.from(guestByName.values());
           const oldGuestsMap = new Map(appState.guests.map(g => [g.id, g]));
-          const newGuests = Array.isArray(data.payload.guests) && data.payload.guests.length
-            ? data.payload.guests
-            : appState.guests;
 
           if (notifyDiff) {
-            newGuests.forEach(ng => {
+            mergedGuests.forEach(ng => {
               const og = oldGuestsMap.get(ng.id);
               if (og && (og.rsvp !== ng.rsvp || og.rsvpAt !== ng.rsvpAt) && ng.rsvp) {
                 showToast(`🔔 ${ng.name} vừa chọn "${ng.rsvp}" lúc ${ng.rsvpAt || 'vừa xong'}!`);
@@ -2049,20 +2102,26 @@
             });
           }
 
-          const mergedEvent = { ...DEFAULT_STATE.event, ...(data.payload.event || {}) };
+          const mergedEvent = { ...DEFAULT_STATE.event, ...(payload.event || {}) };
           if (!Array.isArray(mergedEvent.rsvpOptions) || mergedEvent.rsvpOptions.length < 2) {
             mergedEvent.rsvpOptions = DEFAULT_RSVP_OPTIONS;
           }
 
-          const loadedElements = Array.isArray(data.payload.elements) && data.payload.elements.length
-            ? data.payload.elements
+          const loadedElements = Array.isArray(payload.elements) && payload.elements.length
+            ? payload.elements
             : JSON.parse(JSON.stringify(DEFAULT_ELEMENTS));
+
+          const prevCount = Array.isArray(currentRow.payload?.guests) ? currentRow.payload.guests.length : 0;
 
           appState = {
             event: mergedEvent,
             elements: loadedElements,
-            guests: newGuests
+            guests: mergedGuests.length ? mergedGuests : appState.guests
           };
+
+          if (mergedGuests.length > prevCount || !rows.some(r => r.id === SUPABASE_RECORD_ID)) {
+            await saveAppStateToCloud(true);
+          }
           markUnsaved(false);
         } else {
           await saveAppStateToCloud(true);
@@ -2836,6 +2895,7 @@
       document.getElementById('audio-file-status').textContent = appState.event.audioName
         ? `File hiện tại: ${appState.event.audioName} (${appState.event.audioUrl || ''})`
         : (appState.event.audioUrl ? `Đường dẫn nhạc: ${appState.event.audioUrl}` : 'Chưa chọn file nhạc .mp4');
+      document.getElementById('input-audio-enabled').checked = appState.event.audioEnabled !== false;
       document.getElementById('input-snow-enabled').checked = Boolean(appState.event.snowEnabled);
 
       document.getElementById('input-open-hint').value = appState.event.openHint;
@@ -2852,6 +2912,7 @@
 
     async function saveEventSettings() {
       appState.event.audioUrl = document.getElementById('input-audio-url').value.trim();
+      appState.event.audioEnabled = document.getElementById('input-audio-enabled').checked;
       appState.event.snowEnabled = document.getElementById('input-snow-enabled').checked;
       appState.event.openHint = document.getElementById('input-open-hint').value.trim();
       appState.event.rsvpQuestion = document.getElementById('input-rsvp-question').value.trim();
