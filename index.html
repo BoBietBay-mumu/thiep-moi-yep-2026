@@ -1854,19 +1854,10 @@
     async function toggleAudioPlayback() {
       if (isSoundActive) {
         pauseBackgroundMp3();
-        showToast('🔇 Đã tắt nhạc nền');
       } else {
         const src = getEffectiveAudioSource();
-        if (!src) {
-          showToast('Chưa có file nhạc .mp3 nào! Hãy tải file .mp3 lên trong phần quản lý.');
-          return;
-        }
-        const ok = await playBackgroundMp3();
-        if (ok) {
-          showToast('🔊 Đang phát nhạc nền .mp3');
-        } else {
-          showToast('Không thể phát file .mp3 này — hãy kiểm tra lại file hoặc đường dẫn.');
-        }
+        if (!src) return;
+        await playBackgroundMp3();
       }
     }
 
